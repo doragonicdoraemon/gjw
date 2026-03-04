@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>図書室の姫（淫夢）</title>
+    <style>
+        body { margin: 0; background: #e0f2f1; font-family: "MS PGothic", "Meiryo", sans-serif; }
+        #game-screen { width: 800px; height: 600px; margin: 20px auto; background: #fff; border: 5px solid #4db6ac; position: relative; overflow: hidden; }
+        /* 背景（図書室っぽく） */
+        #bg { width: 100%; height: 100%; background: #ffe0b2; display: flex; align-items: flex-end; justify-content: center; }
+        /* キャラクター */
+        #heroine { font-size: 150px; margin-bottom: 100px; transition: 0.2s; }
+        /* メッセージウィンドウ */
+        #msg-box { position: absolute; bottom: 10px; left: 10px; width: 760px; height: 150px; background: rgba(0,0,0,0.8); color: white; padding: 20px; box-sizing: border-box; border-radius: 10px; cursor: pointer; }
+        #name { color: #80deea; font-weight: bold; margin-bottom: 10px; font-size: 1.2em; }
+        /* 選択肢 */
+        #choices { position: absolute; top: 150px; left: 50%; transform: translateX(-50%); display: none; flex-direction: column; gap: 10px; }
+        button { padding: 15px 30px; font-size: 18px; cursor: pointer; background: white; border: 2px solid #4db6ac; border-radius: 5px; }
+        button:hover { background: #e0f2f1; }
+    </style>
+</head>
+<body>
+
+<div id="game-screen">
+    <div id="bg">
+        <div id="heroine">👓</div>
+    </div>
+    <div id="choices"></div>
+    <div id="msg-box" onclick="next()">
+        <div id="name">？？？</div>
+        <div id="text">（クリックで開始ゾ）</div>
+    </div>
+</div>
+
+<script>
+    let step = 0;
+    const heroine = document.getElementById("heroine");
+    const nameLabel = document.getElementById("name");
+    const textField = document.getElementById("text");
+    const choiceContainer = document.getElementById("choices");
+
+    const scenario = [
+        { n: "図書委員", t: "あら、こんにちは。……えっと、何かお探しですか？", f: "👓" },
+        { n: "図書委員", t: "（小声）……あ、今の時間は貸切か。いいよ、来いよ。", f: "😏" },
+        { n: "図書委員", t: "……ん？ 今、何か言いました？ 「淫夢厨」？ ……フッ。", f: "😎" },
+        { n: "図書委員", t: "バレちゃあ仕方ないわね。……で、君は私のこと、どう思ってるわけ？", f: "😜", choice: [
+            { txt: "いいよ（許可）", res: "わかってるじゃない。……最高や。次行くわよ。", next: 4 },
+            { txt: "やめてくれ（拒絶）", res: "やめてくれ（建前）……だらしねぇな！？（激怒）", next: 5 }
+        ]},
+        { n: "図書委員", t: "いい返事ね。じゃあ、放課後の屋上で……焼いてかない？", f: "🔥", end: "【HAPPY END】 絆が深まったゾ（意味深）" },
+        { n: "図書委員", t: "そんなんじゃ甘いですよ（嘲笑）。出直してきなさい！", f: "💢", end: "【BAD END】 粛清されました。" }
+    ];
+
+    function next() {
+        if (choiceContainer.style.display === "flex") return;
+        
+        const data = scenario[step];
+        if (!data) return;
+
+        nameLabel.innerText = data.n;
+        textField.innerText = data.t;
+        heroine.innerText = data.f;
+
+        if (data.choice) {
+            showChoices(data.choice);
+        } else if (data.end) {
+            textField.innerText += "\n" + data.end;
+            step = 999; 
+        } else {
+            step++;
+        }
+    }
+
+    function showChoices(choices) {
+        choiceContainer.innerHTML = "";
+        choiceContainer.style.display = "flex";
+        choices.forEach(c => {
+            const btn = document.createElement("button");
+            btn.innerText = c.txt;
+            btn.onclick = () => {
+                choiceContainer.style.display = "none";
+                textField.innerText = c.res;
+                step = c.next;
+            };
+            choiceContainer.appendChild(btn);
+        });
+    }
+</script>
+</body>
+</html>
